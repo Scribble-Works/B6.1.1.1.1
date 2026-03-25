@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic 6 - Math Mastery</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --success-green: #2ecc71;
+            --error-red: #e74c3c;
+            --accent-yellow: #f1c40f;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: url('asset/Gemini_Generated_Image_b0mpqhb0mpqhb0mp.png') center/cover;
+            background-size: contain;
+            
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #game-container {
+            width: 450px;
+            height: 600px;
+            background: transparent/50%;
+            position: relative;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #ui-layer {
+            margin-top: 140px; /* Aligns content to the blue space in your template */
+            width: 80%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .question-text { font-weight: bold; font-size: 1.1rem; margin-bottom: 15px; }
+        
+        .options { display: grid; gap: 10px; }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary-blue);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover { filter: brightness(1.1); }
+        img{float: left;}
+        #stats { position: absolute; top: 10px; right: 10px; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    
+    <div id="ui-layer">
+        <img src="asset/photo_2026-02-10_07-43-14-removebg-preview.png" alt="logo" height="50">
+        <h1>Practical Modeling</h1>
+        <p>B6.1.1.1.1 Model number quantities up to 1,000,000 using graph sheets and multi-base block</p>
+        <div id="stats">Score: <span id="score">0</span>/10</div>
+        <div id="game-box">
+            <p class="question-text" id="question">Loading challenge...</p>
+            <div class="options" id="options"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    const questions = [
+    { q: "How many 'Thousand-Blocks' (cubes) are needed to model 1,000,000?", a: ["100", "500", "1,000"], c: 2 },
+    { q: "If 1 small square on a graph represents 1,000, how many squares represent 50,000?", a: ["5", "50", "500"], c: 1 },
+    { q: "A 'Flat' represents 100. How many Flats make a 10,000 'Long'?", a: ["10", "100", "1,000"], c: 1 },
+    { q: "To model 400,000, how many 'Hundred-Thousand Flats' do you need?", a: ["4", "40", "400"], c: 0 },
+    { q: "10 'Ten-Thousand Longs' combined create which quantity?", a: ["10,000", "100,000", "1,000,000"], c: 1 },
+    { q: "Which is larger: 1,000 Thousand-Blocks or 10 Hundred-Thousand Flats?", a: ["1,000 Thousand-Blocks", "10 Hundred-Thousand Flats", "They are equal"], c: 2 },
+    { q: "On a graph sheet, if a 10x10 block represents 100,000, what does 1 small square represent?", a: ["1,000", "10,000", "100"], c: 0 },
+    { q: "How many Ten-Thousand Longs are needed to reach 1,000,000?", a: ["10", "100", "1,000"], c: 1 },
+    { q: "In the base-10 model, every time we move one place value to the left, the quantity is multiplied by...?", a: ["2", "10", "100"], c: 1 },
+    { q: "Modeling 1,000,000 creates a 'Super-Cube'. How many 10x10 graph blocks would it take to cover its surface?", a: ["10", "100", "1,000"], c: 0 }
+];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    // Audio Context for beeps (No external files needed)
+    const playSound = (freq, type) => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.5);
+    };
+
+    function loadQuestion() {
+        if (currentIdx >= 10 || currentIdx >= questions.length) {
+            celebrate();
+            return;
+        }
+        const item = questions[currentIdx];
+        document.getElementById('question').innerText = item.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        item.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(i) {
+        if (i === questions[currentIdx].c) {
+            score++;
+            playSound(880, 'sine'); // Correct: High beep
+            document.getElementById('score').innerText = score;
+        } else {
+            playSound(220, 'square'); // Wrong: Low buzz
+        }
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function celebrate() {
+        document.getElementById('game-box').innerHTML = `<h2>Mastery Achieved!</h2><p>You scored ${score}/10</p>`;
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
